@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SurakshaVoice</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#101827;color:white;text-align:center}
+header{padding:25px;background:#18243a}
+h1{color:#f5c75e;margin:5px}
+p{color:#cbd5e1;line-height:1.6}
+main{max-width:480px;margin:25px auto;padding:20px}
+.card{background:#1d2b43;padding:25px;border-radius:20px}
+select,button{width:100%;padding:14px;margin:9px 0;border:0;border-radius:10px;font-size:16px}
+select{background:white;color:#172033}
+button{background:#e8b94f;color:#172033;font-weight:bold;cursor:pointer}
+.sos{background:#d9364f;color:white;font-size:22px;padding:22px;border-radius:50%;width:170px;height:170px;margin:25px auto}
+.secondary{background:#34445e;color:white}
+#status{margin-top:20px;padding:15px;background:#26364e;border-radius:12px}
+footer{font-size:12px;color:#9ca3af;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>🛡️ SurakshaVoice</h1>
+<p>Your Voice, Your Safety</p>
+</header>
+
+<main>
+<div class="card">
+<h2>Welcome</h2>
+<p>Voice-first personal safety demo for women and girls.</p>
+
+<label for="language">Choose your language</label>
+<select id="language">
+<option value="gu-IN">ગુજરાતી</option>
+<option value="hi-IN">हिन्दी</option>
+<option value="en-IN">English</option>
+</select>
+
+<button onclick="startVoice()">🎙️ Start Voice Assistance</button>
+
+<button class="sos" onclick="showAlert()">SOS<br>HELP</button>
+
+<button class="secondary" onclick="showAlert()">Manual Help Button</button>
+
+<div id="status">Status: Ready. Tap a button to begin.</div>
+</div>
+
+<p>Supported demo phrases:</p>
+<p>ગુજરાતી: મને મદદ જોઈએ છે</p>
+<p>हिन्दी: मुझे मदद चाहिए</p>
+<p>English: I need help</p>
+</main>
+
+<footer>
+Demo prototype only. No real emergency call, SMS or location sharing is performed.
+In a real emergency in India, call 112 if it is safe to do so.
+</footer>
+
+<script>
+function showAlert(){
+ document.getElementById("status").innerText =
+ "DEMO ALERT: Help request detected. This is a simulation only. No message or call was sent.";
+}
+
+function startVoice(){
+ const SpeechRecognition =
+ window.SpeechRecognition || window.webkitSpeechRecognition;
+
+ if(!SpeechRecognition){
+  document.getElementById("status").innerText =
+  "Voice recognition is not supported in this browser. Please use Manual Help Button.";
+  return;
+ }
+
+ const recognition = new SpeechRecognition();
+ recognition.lang = document.getElementById("language").value;
+ recognition.continuous = false;
+ recognition.interimResults = false;
+
+ document.getElementById("status").innerText = "Listening... Speak now.";
+
+ recognition.onresult = function(event){
+  const speech = event.results[0][0].transcript.toLowerCase();
+  document.getElementById("status").innerText = "Heard: " + speech;
+
+  if(speech.includes("મદદ") || speech.includes("help") ||
+     speech.includes("मदद")){
+    showAlert();
+  }else{
+    document.getElementById("status").innerText =
+    "Voice received. Try saying: I need help.";
+  }
+ };
+
+ recognition.onerror = function(){
+  document.getElementById("status").innerText =
+  "Voice recognition error. Please try again or use Manual Help Button.";
+ };
+
+ recognition.start();
+}
+</script>
+</body>
+</html>
